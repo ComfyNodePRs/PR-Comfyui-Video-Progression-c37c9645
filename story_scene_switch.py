@@ -281,9 +281,13 @@ class StorySceneSwitch:
     ) -> Tuple[Any, str]:
         out_dir = _output_dir()
         loaded_image = None
+        effective_scene_mode = (
+            "Further Generations" if auto_generate == "Yes" else scene_mode
+        )
 
-        # Image selection depends only on scene_mode (prompt forcing handled separately)
-        if scene_mode == "First Scene Generation":
+        # Auto-generate always behaves as Further Generations.
+        # Image selection depends only on the effective scene mode.
+        if effective_scene_mode == "First Scene Generation":
             _cleanup_temp_files(out_dir)
             if force_last_frame == "Yes":
                 # Use provided first and last frames: image_input for main, last_frame_input for LastFrame output.
@@ -317,8 +321,11 @@ class StorySceneSwitch:
                 if loaded_image is None:
                     print("[StorySceneSwitch] using provided image_input")
 
-        # Prompt selection can be forced to first-scene style via user_prompt
-        use_first_prompt = scene_mode == "First Scene Generation" or user_prompt == "Yes"
+        # Prompt selection can be forced to first-scene style via user_prompt,
+        # but auto-generate still forces further-generation behavior.
+        use_first_prompt = (
+            effective_scene_mode == "First Scene Generation" or user_prompt == "Yes"
+        )
         if use_first_prompt:
             selected_prompt = prompt or ""
             prefix = FIRST_PREFIX
@@ -330,7 +337,7 @@ class StorySceneSwitch:
 
         combined_prompt = f"{prefix}{selected_prompt}{suffix}".strip()
         print(
-            f"[StorySceneSwitch] mode={scene_mode}, image_from={image_from}, prompt_len={len(selected_prompt)}"
+            f"[StorySceneSwitch] mode={effective_scene_mode}, image_from={image_from}, prompt_len={len(selected_prompt)}"
         )
         if force_last_frame == "Yes":
             # First Scene: emit provided last_frame_input if given, else image_input
@@ -338,12 +345,23 @@ class StorySceneSwitch:
             if last_frame_input is not None:
                 last_frame_out = last_frame_input
             else:
-                last_frame_out = image_input if scene_mode == "First Scene Generation" else selected_image
+                last_frame_out = (
+                    image_input
+                    if effective_scene_mode == "First Scene Generation"
+                    else selected_image
+                )
         else:
             last_frame_out = None
         force_flag = True if force_last_frame == "Yes" else False
         auto_flag = True if auto_generate == "Yes" else False
-        return selected_image, combined_prompt, scene_mode, last_frame_out, force_flag, auto_flag
+        return (
+            selected_image,
+            combined_prompt,
+            effective_scene_mode,
+            last_frame_out,
+            force_flag,
+            auto_flag,
+        )
 
 
 NODE_CLASS_MAPPINGS = {"StorySceneSwitch": StorySceneSwitch}

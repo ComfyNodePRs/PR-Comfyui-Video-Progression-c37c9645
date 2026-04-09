@@ -17,6 +17,7 @@ Included nodes:
 - `Whole Video`
 - `Last Frame Save`
 - `VP Image Chooser`
+- `Prompt Traveling`
 - `Vace Resolution Wizard`
 
 
@@ -74,6 +75,10 @@ Outputs:
 
 Behavior:
 
+- `auto_generate = Yes`
+  - forces the node to behave as `Further Generations`
+  - `First Scene Generation` cannot be auto-generated
+  - the `SceneMode` output reflects the effective mode used by the node
 - `First Scene Generation`
   - removes temporary last-frame files from the ComfyUI output folder
   - uses `image_input` as the main image when available
@@ -183,6 +188,33 @@ Notes:
 
 - this chooser does not depend on Easy Use
 - if you update the chooser frontend, restart ComfyUI and hard refresh the browser
+
+
+### Prompt Traveling
+
+Cycles through up to 20 prompts, one prompt per line.
+
+Inputs:
+
+- `prompts`: multiline `STRING`, one prompt per line
+- `prompt_index`: visible slider from `1` to `20`
+
+Outputs:
+
+- `Prompt`
+
+Behavior:
+
+- blank lines are ignored
+- only the first 20 non-empty lines are used
+- on each run, the node outputs the prompt matching the current slider value
+- after the run, the visible slider is automatically incremented by `1`
+- when the next value exceeds the number of available prompt lines, it wraps back to `1`
+
+Notes:
+
+- the node is forced to execute on every queue so the counter can advance even if the text does not change
+- after editing the frontend files, restart ComfyUI and hard refresh the browser
 
 
 ### Vace Resolution Wizard
